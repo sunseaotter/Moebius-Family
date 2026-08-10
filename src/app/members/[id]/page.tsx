@@ -63,7 +63,9 @@ export default async function MemberProfilePage({
                 <p className="mt-1 text-lg text-sage-700">
                   {member.nationality} · {member.tttGroupName}
                 </p>
-                <p className="text-base text-wood-600">TTT since {member.tttStartYear}</p>
+                {member.tttStartYear > 0 && (
+                  <p className="text-base text-wood-600">TTT since {member.tttStartYear}</p>
+                )}
               </>
             )}
           </div>
