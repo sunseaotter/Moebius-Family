@@ -1,17 +1,20 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { getViewer } from "@/lib/viewer";
 import { prisma } from "@/lib/prisma";
 import { ProfileForm } from "./profile-form";
 import { AdminProfileForm } from "./admin-profile-form";
+import { CommunityProfileFields } from "@/components/community-profile-fields";
 import { ChangePasswordForm } from "@/components/change-password-form";
 import { DeleteAccountForm } from "@/components/delete-account-form";
 
 export default async function ProfilePage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const viewer = await getViewer();
+  if (!viewer) redirect("/login");
+  const readOnly = !viewer.canBrowse && viewer.status === "REJECTED";
 
   const me = await prisma.user.findUnique({
-    where: { id: session.user.id },
+    where: { id: viewer.id },
     select: {
       id: true,
       email: true,
@@ -41,7 +44,18 @@ export default async function ProfilePage() {
     <div className="mx-auto max-w-lg px-4 py-10 sm:px-6 sm:py-16">
       <h1 className="font-display text-2xl text-wood-800 mb-1">My Profile</h1>
       <p className="text-sm text-wood-600 mb-8">{me.email}</p>
-      {session.user.role === "ADMIN" ? (
+      {!viewer.canBrowse && (
+        <p className="-mt-4 mb-8">
+          <Link href={`/members/${me.id}`} className="text-sm text-sage-700 hover:underline">
+            View my profile page →
+          </Link>
+        </p>
+      )}
+      {readOnly ? (
+        <fieldset disabled className="opacity-70">
+          <CommunityProfileFields defaults={me} photo={photo} />
+        </fieldset>
+      ) : viewer.role === "ADMIN" ? (
         <AdminProfileForm
           photo={photo}
           defaults={{ name: me.name, contactEmail: me.contactEmail, fbId: me.fbId }}
@@ -68,7 +82,7 @@ export default async function ProfilePage() {
         />
       )}
       <ChangePasswordForm />
-      {session.user.role !== "ADMIN" && <DeleteAccountForm />}
+      {viewer.role !== "ADMIN" && <DeleteAccountForm />}
     </div>
   );
 }

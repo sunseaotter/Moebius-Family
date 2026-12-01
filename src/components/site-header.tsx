@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { auth, signOut } from "@/auth";
+import { getViewer } from "@/lib/viewer";
 
 export async function SiteHeader() {
   const session = await auth();
   const user = session?.user;
+  const viewer = await getViewer();
 
   return (
     <header className="border-b border-wood-200 bg-wood-50/90 backdrop-blur sticky top-0 z-40">
@@ -15,9 +17,11 @@ export async function SiteHeader() {
           The Global Moebius Family
         </Link>
         <nav className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-wood-700 sm:gap-x-5">
-          <Link href="/members" className="hover:text-sage-700">
-            Members
-          </Link>
+          {(!viewer || viewer.canBrowse) && (
+            <Link href="/members" className="hover:text-sage-700">
+              Members
+            </Link>
+          )}
           {user ? (
             <>
               <Link href="/profile" className="hover:text-sage-700">

@@ -49,11 +49,12 @@ export async function rejectUserAction(userId: string) {
   revalidatePath("/admin");
 }
 
-export async function deleteApprovedUserAction(userId: string) {
+export async function deleteUserAction(userId: string) {
   const session = await requireAdmin();
 
   const target = await prisma.user.findUnique({ where: { id: userId } });
-  if (!target || target.status !== "APPROVED" || target.role === "ADMIN") {
+  // Pending applications are approved or rejected first.
+  if (!target || target.status === "PENDING" || target.role === "ADMIN") {
     return;
   }
   if (target.id === session?.user.id) {

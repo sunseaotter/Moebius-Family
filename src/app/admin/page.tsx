@@ -84,9 +84,17 @@ export default async function AdminPage() {
                 <span className={u.status === "APPROVED" ? "text-sage-700" : "text-red-600"}>
                   {u.status}
                 </span>
-                {u.status === "APPROVED" && u.role !== "ADMIN" && (
-                  <DeleteMemberButton userId={u.id} name={u.name} />
+                {u.status === "REJECTED" && (
+                  <form action={approveUserAction.bind(null, u.id)}>
+                    <button
+                      type="submit"
+                      className="rounded-full bg-sage-600 px-3 py-1 text-xs text-white hover:bg-sage-700"
+                    >
+                      Approve
+                    </button>
+                  </form>
                 )}
+                {u.role !== "ADMIN" && <DeleteMemberButton userId={u.id} name={u.name} />}
               </span>
             </li>
           ))}

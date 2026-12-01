@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { auth } from "@/auth";
+import { getViewer } from "@/lib/viewer";
 import { prisma } from "@/lib/prisma";
 import { normalizeGd, normalizeWorkPortfolio, normalizePersonalWebsite } from "@/lib/slots";
 import { extractPhoto } from "@/lib/photo";
@@ -13,9 +13,12 @@ export async function updateProfileAction(
   _prevState: ProfileUpdateState,
   formData: FormData
 ): Promise<ProfileUpdateState> {
-  const session = await auth();
-  if (!session?.user) {
+  const viewer = await getViewer();
+  if (!viewer) {
     return { error: "You must be logged in." };
+  }
+  if (!viewer.canBrowse && viewer.status === "REJECTED") {
+    return { error: "Your application was not approved, so this profile can't be edited." };
   }
 
   const raw = {
@@ -50,7 +53,7 @@ export async function updateProfileAction(
   const removePhoto = formData.get("removePhoto") === "on";
 
   await prisma.user.update({
-    where: { id: session.user.id },
+    where: { id: viewer.id },
     data: {
       name: data.name,
       alsoKnownAs: data.alsoKnownAs || null,
@@ -75,7 +78,7 @@ export async function updateProfileAction(
   });
 
   revalidatePath("/profile");
-  revalidatePath(`/members/${session.user.id}`);
+  revalidatePath(`/members/${viewer.id}`);
 
   return { success: true };
 }

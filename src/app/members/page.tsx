@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { auth } from "@/auth";
+import { redirect } from "next/navigation";
+import { getViewer } from "@/lib/viewer";
 import { prisma } from "@/lib/prisma";
 import { Avatar } from "@/components/avatar";
 import { MembersFilterForm } from "@/components/members-filter-form";
@@ -13,8 +14,10 @@ export default async function MembersPage({
   const { q, nationality, tttGroup } = await searchParams;
   const query = q?.trim() ?? "";
 
-  const session = await auth();
-  const visibilityWhere: Prisma.UserWhereInput = session?.user
+  const viewer = await getViewer();
+  if (viewer && !viewer.canBrowse) redirect("/profile");
+
+  const visibilityWhere: Prisma.UserWhereInput = viewer
     ? { status: "APPROVED" }
     : { status: "APPROVED", profilePublic: true };
 

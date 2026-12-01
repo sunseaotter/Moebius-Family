@@ -1,11 +1,11 @@
 "use client";
 
-import { deleteApprovedUserAction } from "@/lib/actions/admin";
+import { deleteUserAction } from "@/lib/actions/admin";
 
 export function DeleteMemberButton({ userId, name }: { userId: string; name: string }) {
   return (
     <form
-      action={deleteApprovedUserAction.bind(null, userId)}
+      action={deleteUserAction.bind(null, userId)}
       onSubmit={(e) => {
         if (!window.confirm(`Permanently delete ${name}'s account? This cannot be undone.`)) {
           e.preventDefault();

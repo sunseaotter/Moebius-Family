@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { signIn } from "next-auth/react";
+import { getSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
 export function LoginForm() {
@@ -21,14 +21,17 @@ export function LoginForm() {
       redirect: false,
     });
 
-    setPending(false);
-
     if (result?.error) {
+      setPending(false);
       setError("Incorrect email or password.");
       return;
     }
 
-    router.push("/");
+    // Pending and rejected accounts go straight to their own profile, where the
+    // banner explains their status.
+    const user = (await getSession())?.user;
+    setPending(false);
+    router.push(user?.role === "ADMIN" || user?.status === "APPROVED" ? "/" : "/profile");
     router.refresh();
   }
 

@@ -1,5 +1,5 @@
-import { notFound } from "next/navigation";
-import { auth } from "@/auth";
+import { notFound, redirect } from "next/navigation";
+import { getViewer } from "@/lib/viewer";
 import { prisma } from "@/lib/prisma";
 import { Avatar } from "@/components/avatar";
 import { WorkPortfolioMindMap } from "@/components/work-portfolio-mindmap";
@@ -14,7 +14,9 @@ export default async function MemberProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const session = await auth();
+  const viewer = await getViewer();
+  const isOwner = viewer?.id === id;
+  if (viewer && !viewer.canBrowse && !isOwner) redirect("/profile");
 
   const member = await prisma.user.findUnique({
     where: { id },
@@ -40,8 +42,10 @@ export default async function MemberProfilePage({
       updatedAt: true,
     },
   });
-  if (!member || member.status !== "APPROVED") notFound();
-  if (!session?.user && !member.profilePublic) notFound();
+  if (!member) notFound();
+  // Everyone can see their own page, whatever their status.
+  if (!isOwner && member.status !== "APPROVED") notFound();
+  if (!viewer && !member.profilePublic) notFound();
 
   const isAdmin = member.role === "ADMIN";
   const gd = member.gd.filter((g) => g.trim().length > 0);

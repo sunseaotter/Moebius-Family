@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { auth } from "@/auth";
+import { getViewer } from "@/lib/viewer";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -14,14 +14,17 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     return new Response(null, { status: 404 });
   }
 
-  const session = await auth();
-  const isOwner = session?.user.id === id;
+  const viewer = await getViewer();
+  const isOwner = viewer?.id === id;
 
   if (!isOwner) {
+    if (viewer && !viewer.canBrowse) {
+      return new Response(null, { status: 404 });
+    }
     if (user.status !== "APPROVED") {
       return new Response(null, { status: 404 });
     }
-    if (!session?.user && !user.profilePublic) {
+    if (!viewer && !user.profilePublic) {
       return new Response(null, { status: 404 });
     }
   }
