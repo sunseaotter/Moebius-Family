@@ -14,6 +14,7 @@ import {
 import { NATIONALITIES, NATIONALITY_OPTIONS } from "@/lib/validation";
 import { TTT_GROUPS, yearForTttGroup } from "@/lib/ttt-groups";
 import { PhotoUploadField } from "@/components/photo-upload-field";
+import { photoUrl } from "@/lib/photo";
 
 export type ProfileFieldDefaults = {
   name?: string;
@@ -35,6 +36,7 @@ export type ProfileFieldDefaults = {
 export type ProfilePhoto = {
   userId: string;
   hasPhoto: boolean;
+  updatedAt: Date;
 };
 
 const inputClass =
@@ -74,7 +76,9 @@ export function CommunityProfileFields({
   return (
     <div className="space-y-6">
       <PhotoUploadField
-        existingPhotoUrl={photo?.hasPhoto ? `/api/members/${photo.userId}/photo` : undefined}
+        // Remount after each save: closes the crop preview and shows the stored photo.
+        key={photo?.updatedAt.getTime()}
+        existingPhotoUrl={photo?.hasPhoto ? photoUrl(photo.userId, photo.updatedAt) : undefined}
       />
 
       <div>

@@ -30,9 +30,12 @@ export default async function ProfilePage() {
       profilePublic: true,
       aboutYourself: true,
       hasPhoto: true,
+      updatedAt: true,
     },
   });
   if (!me) redirect("/login");
+
+  const photo = { userId: me.id, hasPhoto: me.hasPhoto, updatedAt: me.updatedAt };
 
   return (
     <div className="mx-auto max-w-lg px-4 py-10 sm:px-6 sm:py-16">
@@ -40,12 +43,12 @@ export default async function ProfilePage() {
       <p className="text-sm text-wood-600 mb-8">{me.email}</p>
       {session.user.role === "ADMIN" ? (
         <AdminProfileForm
-          photo={{ userId: me.id, hasPhoto: me.hasPhoto }}
+          photo={photo}
           defaults={{ name: me.name, contactEmail: me.contactEmail, fbId: me.fbId }}
         />
       ) : (
         <ProfileForm
-          photo={{ userId: me.id, hasPhoto: me.hasPhoto }}
+          photo={photo}
           defaults={{
             name: me.name,
             alsoKnownAs: me.alsoKnownAs,

@@ -6,6 +6,11 @@ export type PhotoExtractResult =
   | { photo: PhotoUpload; error?: undefined }
   | { photo: null; error?: string };
 
+/** The `v` parameter changes whenever the profile is saved, so browsers load a replaced photo right away. */
+export function photoUrl(userId: string, updatedAt: Date) {
+  return `/api/members/${userId}/photo?v=${updatedAt.getTime()}`;
+}
+
 /** Reads an optional image file from FormData, validating type and the 1MB size limit. */
 export async function extractPhoto(
   formData: FormData,

@@ -18,7 +18,13 @@ export function ProfileForm({
   const [state, formAction, pending] = useActionState(updateProfileAction, undefined);
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form
+      action={formAction}
+      // React resets a form after its action runs, which would snap the dropdowns
+      // back to their first option and let the next save store the wrong values.
+      onReset={(e) => e.preventDefault()}
+      className="space-y-6"
+    >
       <CommunityProfileFields defaults={defaults} photo={photo} />
 
       {state?.error && <p className="text-sm text-red-600">{state.error}</p>}

@@ -64,6 +64,7 @@ export default async function MembersPage({
         tttGroupName: true,
         lifePurpose: true,
         hasPhoto: true,
+        updatedAt: true,
       },
     }),
     prisma.user.findMany({
@@ -103,7 +104,7 @@ export default async function MembersPage({
                 href={`/members/${m.id}`}
                 className="flex gap-4 rounded-2xl border border-wood-200 bg-white/60 p-5 hover:border-sage-400 transition-colors"
               >
-                <Avatar userId={m.id} name={m.name} hasPhoto={m.hasPhoto} size={48} />
+                <Avatar userId={m.id} name={m.name} hasPhoto={m.hasPhoto} updatedAt={m.updatedAt} size={48} />
                 <div>
                   <h2 className="font-display text-lg text-wood-800">{m.name}</h2>
                   {m.role !== "ADMIN" && (

@@ -1,12 +1,16 @@
+import { photoUrl } from "@/lib/photo";
+
 export function Avatar({
   userId,
   name,
   hasPhoto,
+  updatedAt,
   size = 48,
 }: {
   userId: string;
   name: string;
   hasPhoto: boolean;
+  updatedAt: Date;
   size?: number;
 }) {
   if (!hasPhoto) {
@@ -24,7 +28,7 @@ export function Avatar({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`/api/members/${userId}/photo`}
+      src={photoUrl(userId, updatedAt)}
       alt={name}
       className="shrink-0 rounded-full border border-wood-200 object-cover"
       style={{ width: size, height: size }}

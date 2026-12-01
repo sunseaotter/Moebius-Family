@@ -1,4 +1,5 @@
 import { PhotoUploadField } from "@/components/photo-upload-field";
+import { photoUrl } from "@/lib/photo";
 
 export type AdminProfileFieldDefaults = {
   name?: string;
@@ -9,6 +10,7 @@ export type AdminProfileFieldDefaults = {
 export type ProfilePhoto = {
   userId: string;
   hasPhoto: boolean;
+  updatedAt: Date;
 };
 
 const inputClass =
@@ -25,7 +27,9 @@ export function AdminProfileFields({
   return (
     <div className="space-y-6">
       <PhotoUploadField
-        existingPhotoUrl={photo?.hasPhoto ? `/api/members/${photo.userId}/photo` : undefined}
+        // Remount after each save: closes the crop preview and shows the stored photo.
+        key={photo?.updatedAt.getTime()}
+        existingPhotoUrl={photo?.hasPhoto ? photoUrl(photo.userId, photo.updatedAt) : undefined}
       />
 
       <div>
