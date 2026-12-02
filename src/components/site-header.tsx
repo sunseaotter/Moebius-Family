@@ -16,13 +16,13 @@ export async function SiteHeader() {
         >
           The Global Moebius Family
         </Link>
-        <nav className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-wood-700 sm:gap-x-5">
+        <nav className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm text-wood-700 sm:gap-x-5">
           {(!viewer || viewer.canBrowse) && (
             <Link href="/members" className="hover:text-sage-700">
               Members
             </Link>
           )}
-          {user ? (
+          {user && (
             <>
               <Link href="/profile" className="hover:text-sage-700">
                 My Profile
@@ -32,20 +32,25 @@ export async function SiteHeader() {
                   Admin
                 </Link>
               )}
-              <form
-                action={async () => {
-                  "use server";
-                  await signOut({ redirectTo: "/" });
-                }}
-              >
-                <button
-                  type="submit"
-                  className="rounded-full border border-wood-300 px-4 py-1.5 hover:bg-wood-100"
-                >
-                  Sign out
-                </button>
-              </form>
             </>
+          )}
+          <Link href="/contact-admin" className="hover:text-sage-700">
+            Contact Admin
+          </Link>
+          {user ? (
+            <form
+              action={async () => {
+                "use server";
+                await signOut({ redirectTo: "/" });
+              }}
+            >
+              <button
+                type="submit"
+                className="rounded-full border border-wood-300 px-3 py-1.5 hover:bg-wood-100 sm:px-4"
+              >
+                Sign out
+              </button>
+            </form>
           ) : (
             <>
               <Link href="/login" className="hover:text-sage-700">
